@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Backend Tutorial – Part 2: MongoDB & Mongoose</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: #f9f9f9;
+      color: #333;
+      line-height: 1.7;
+    }
+    h1, h2, h3 {
+      color: #007acc;
+    }
+    h1 {
+      border-bottom: 3px solid #007acc;
+      padding-bottom: 0.4rem;
+      margin-bottom: 1.5rem;
+    }
+    pre {
+      background: #2d2d2d;
+      color: #000000;
+      padding: 1rem;
+      overflow-x: auto;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+    }
+    code {
+      background: #f0f0f0;
+      color: #222;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.9rem;
+    }
+    ul {
+      margin-left: 1.2rem;
+    }
+    .note {
+      background: #e7f3fe;
+      padding: 1rem;
+      border-left: 5px solid #2196f3;
+      margin: 1.5rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Backend Tutorial – Part 2: MongoDB, Mongoose & CRUD</h1>
+
+<h2>1. What is MongoDB?</h2>
+<p><strong>MongoDB</strong> is a NoSQL document database. Instead of tables and rows, it uses JSON-like documents.</p>
+
+<h2>2. What is Mongoose?</h2>
+<p><strong>Mongoose</strong> is an ODM (Object Data Modeling) library for MongoDB in Node.js. It simplifies defining schemas and interacting with the database.</p>
+
+<h2>3. Installing Mongoose</h2>
+<pre><code>npm install mongoose</code></pre>
+
+<h2>4. Connecting to MongoDB</h2>
+<pre><code>// db.js
+const mongoose = require("mongoose");
+
+mongoose.connect("mongodb://localhost:27017/myapp", {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+});
+
+const db = mongoose.connection;
+db.on("error", console.error.bind(console, "MongoDB connection error:"));
+db.once("open", () => {
+  console.log("Connected to MongoDB");
+});
+</code></pre>
+
+<h2>5. Creating a Schema</h2>
+<pre><code>// models/User.js
+const mongoose = require("mongoose");
+
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  email: { type: String, unique: true },
+  age: Number,
+  createdAt: { type: Date, default: Date.now }
+});
+
+module.exports = mongoose.model("User", userSchema);
+</code></pre>
+
+<h2>6. Basic CRUD Operations</h2>
+
+<h3>Create</h3>
+<pre><code>const User = require('./models/User');
+
+const newUser = new User({ name: "Ahmad", email: "ahmad@example.com", age: 25 });
+await newUser.save();
+</code></pre>
+
+<h3>Read</h3>
+<pre><code>const users = await User.find();
+console.log(users);
+</code></pre>
+
+<h3>Update</h3>
+<pre><code>await User.updateOne({ name: "Ahmad" }, { age: 26 });
+</code></pre>
+
+<h3>Delete</h3>
+<pre><code>await User.deleteOne({ email: "ahmad@example.com" });
+</code></pre>
+
+<h2>7. REST API Example</h2>
+<pre><code>// server.js
+const express = require("express");
+const mongoose = require("mongoose");
+const User = require("./models/User");
+
+mongoose.connect("mongodb://localhost:27017/myapp");
+const app = express();
+app.use(express.json());
+
+app.post("/users", async (req, res) => {
+  const user = new User(req.body);
+  await user.save();
+  res.status(201).send(user);
+});
+
+app.get("/users", async (req, res) => {
+  const users = await User.find();
+  res.send(users);
+});
+
+app.listen(3000, () => console.log("Server running on port 3000"));
+</code></pre>
+
+<div class="note">
+  <strong>Tip:</strong> Use <code>Postman</code> or <code>Insomnia</code> to test your API endpoints.
+</div>
+
+<h2>8. Organizing Routes</h2>
+<pre><code>// routes/users.js
+const express = require("express");
+const router = express.Router();
+const User = require("../models/User");
+
+router.get("/", async (req, res) => {
+  const users = await User.find();
+  res.send(users);
+});
+
+router.post("/", async (req, res) => {
+  const user = new User(req.body);
+  await user.save();
+  res.status(201).send(user);
+});
+
+module.exports = router;
+
+// In server.js
+const userRoutes = require("./routes/users");
+app.use("/users", userRoutes);
+</code></pre>
+
+<div class="note">
+  <strong>Next Up:</strong> In Part 3, we’ll cover user authentication (JWT), hashing passwords, file uploads, deployment, and best practices.
+</div>
+
+<hr />
+<p style="text-align:center; font-style:italic;">End of Backend Tutorial – Part 2</p>
+
+</body>
+</html>
